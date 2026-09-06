@@ -9,7 +9,7 @@ public class LC_82_removeDuplicatesFromSortedList2 {
         Node t = dummy;
         Node i = head; //i will travel linked list//
         while(i!=null){
-            if(i.next==null || i.val!=i.next.val){
+            if(i.next==null || i.val!=i.next.val){//i is unique
                 t.next=i;
                 t=i;
                 i=i.next;
@@ -22,7 +22,10 @@ public class LC_82_removeDuplicatesFromSortedList2 {
                 i=j;
             }
         }
+        //j null hoga toh loop break hoga. and we have i=j toh i bhi null hoga loop break
+        //we need to connect t to null thats why this last equation vvvv
         t.next=i;  /*important case for last wale iteration for i @null*/
         return dummy.next;
     }
 }
+

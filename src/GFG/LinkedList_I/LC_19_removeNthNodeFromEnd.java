@@ -8,8 +8,8 @@ public class LC_19_removeNthNodeFromEnd {
             fast=fast.next;
         }
 
-        if(fast==null){
-            return head.next;
+        if(fast==null){ //iterate krte krte if it reaches null. remove first element
+            return head.next; //removes first element and returns from 2nd element as head
         }
 
         while(fast.next!=null){

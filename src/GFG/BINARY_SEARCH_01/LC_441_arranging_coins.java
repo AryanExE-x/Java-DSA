@@ -1,5 +1,4 @@
 package GFG.BINARY_SEARCH_01;
-
 public class LC_441_arranging_coins {
     static int sqrt(long n){
         if(n==0) return 0;

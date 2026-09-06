@@ -1,6 +1,6 @@
 package GFG.LinkedList_II;
 
-public class split_into_two_halves {
+public class GFG_split_into_two_halves {
     //split in two halves
     //loop till fast.next!=null for odd cases && fast.next.next!=null for even cases
     //slow as slow.next;

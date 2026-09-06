@@ -6,7 +6,7 @@ public class prime_using_sqrt {
         System.out.print("enter a num: ");
         int n=sc.nextInt();
         boolean flag=true; //true means prime
-        for(int i=2;i<=Math.sqrt(n);i++){
+        for(int i=2;i*i<=(n);i++){
             if(n%i==0) {
                 flag=false;  //false means composite
                 break;

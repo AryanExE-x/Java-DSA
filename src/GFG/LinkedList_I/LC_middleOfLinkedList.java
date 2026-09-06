@@ -9,7 +9,7 @@ public class LC_middleOfLinkedList {
             length++;
         }
         temp=head;
-        for(int i=0;i<length/2;i++){
+        for(int i=1;i<=length/2;i++){
             temp=temp.next;
         }
         return temp.val;

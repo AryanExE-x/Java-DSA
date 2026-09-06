@@ -1,6 +1,6 @@
 package GFG.LinkedList_I;
 
-public class LC_detectLoopInLL {
+public class LC_141_detectLoopInLL {
     public static boolean detectLoop(Node head){
         Node slow = head;
         Node fast = head;
