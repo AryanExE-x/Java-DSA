@@ -1,6 +1,7 @@
 package LAB_ASSIGNMENTS.LabAssignment3;
 
 import java.util.Scanner;
+import java.util.Arrays;
 
 public class Program5_2510110122 {
     public static void main(String[] args){

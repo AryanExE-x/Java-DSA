@@ -78,7 +78,28 @@ class linkedlist{ /*user defined data structure */
         }
         size++;
     }
-
+//    void insertAtFront(char list[][51], int *count, const char *name) {
+//
+//        for (int i = *count; i > 0; i--) {
+//            strcpy(list[i], list[i - 1]);
+//        }
+//
+//        strcpy(list[0], name);
+//
+//    *count = *count + 1;
+//    }
+//    for(int i = *count; i > pos; i--){
+//        strcpy(list[i], list[i - 1]);
+//    }
+//
+//    strcpy(list[pos], name);
+//
+//*count = *count + 1;
+//*for(int i = pos; i < *count - 1; i++){
+//    strcpy(list[i], list[i + 1]);
+//}
+//
+//*count = *count - 1;
     void insertAtHead(int val){
         Node temp = new Node(val);
         if(head==null) head = tail = temp; /*agar ll khaali hui tab ka case*/
@@ -89,7 +110,6 @@ class linkedlist{ /*user defined data structure */
         size++;
 
     }
-
     void deleteAtHead(){
         if(head==null){
             System.out.println("The list is empty");

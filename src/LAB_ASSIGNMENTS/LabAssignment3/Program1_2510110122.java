@@ -9,10 +9,17 @@ public class Program1_2510110122 {
         int n = input.nextInt();
         int count=0;
         int temp=n;
+//        int rev=0;
         while(temp!=0){
+//            int lastD=temp%10;
+//            rev=rev*10 + lastD;
             temp=temp/10;
             count++;
         }
-        System.out.printf("The number of digits in %d are %d",n,count);
+        if(n==0) System.out.printf("The number of digits in %d are 1",n);
+        else{
+            System.out.printf("The number of digits in %d are %d",n,count);
+        }
+//        System.out.println(rev);
     }
 }

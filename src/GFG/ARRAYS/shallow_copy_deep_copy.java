@@ -1,8 +1,7 @@
 package GFG.ARRAYS;
 
 import java.util.Arrays;
-
-public class shallow_copy_deep_copy {
+class shallow_copy_deep_copy{
     static void main(String[] args) {
         int a = 4;  /*? 4 bytes*/
         int[] arr={10,20,30}; /*? 12 bytes*/

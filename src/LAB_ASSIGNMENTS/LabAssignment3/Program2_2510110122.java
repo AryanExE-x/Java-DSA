@@ -1,5 +1,4 @@
 package LAB_ASSIGNMENTS.LabAssignment3;
-
 import java.util.Scanner;
 
 public class Program2_2510110122 {

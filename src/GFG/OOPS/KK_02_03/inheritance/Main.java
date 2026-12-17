@@ -10,6 +10,7 @@ public class Main {
         System.out.println(box3.h + " " + box3.weight);
         Boxweight box4 = new Boxweight(2,3,4,5);
         System.out.println(box4.h + " " + box4.weight);
+        Box boxxx=new Box();
 
         Box box5 = new Boxweight(2,3,4,5);//* referencing a parent to a child
         System.out.println(box5.w); //but cannot access members of the child class

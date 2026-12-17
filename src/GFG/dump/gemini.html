@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050706">
+<meta name="description" content="Aryan — computer science student building at the intersection of software, AI, and connected hardware.">
+<title>ARYAN® — Premium Digital Playground</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- GSAP & Lenis for Premium Animations -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/@studio-freight/lenis@1.0.33/dist/lenis.min.js"></script>
+
+<style>
+:root {
+  --bg: #050706; --panel: #0a0d0b; --text: #edf5ee; --muted: #89958b;
+  --line: rgba(182, 255, 74, 0.08); --acid: #b6ff4a; --acid2: #d9ff91;
+  --mono: 'DM Mono', monospace; --sans: 'Manrope', sans-serif;
+  --ease: cubic-bezier(0.19, 1, 0.22, 1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--bg); }
+body { 
+  background: var(--bg); color: var(--text); font-family: var(--sans); 
+  overflow-x: hidden; cursor: none; -webkit-font-smoothing: antialiased;
+}
+body::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 20; opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; cursor: none; border: none; background: none; }
+.mono { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.09em; font-size: 10px; }
+.muted { color: var(--muted); } .acid { color: var(--acid); }
+.wrap { width: min(1300px, calc(100% - 80px)); margin: auto; }
+
+/* Custom Premium Cursor */
+.cursor-dot { width: 6px; height: 6px; background: var(--acid); position: fixed; border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%, -50%); }
+.cursor-outline { width: 40px; height: 40px; border: 1px solid rgba(182, 255, 74, 0.4); position: fixed; border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%, -50%); transition: width 0.3s var(--ease), height 0.3s var(--ease), background 0.3s var(--ease); }
+.cursor-outline.hover { width: 80px; height: 80px; background: rgba(182, 255, 74, 0.05); border-color: var(--acid); backdrop-filter: blur(2px); }
+
+/* Navigation */
+.nav { position: fixed; top: 0; left: 0; width: 100%; z-index: 50; transition: 0.5s var(--ease); padding: 20px 0; }
+.nav.scrolled { padding: 10px 0; background: rgba(5, 7, 6, 0.85); backdrop-filter: blur(20px); border-bottom: 1px solid var(--line); }
+.nav-inner { display: flex; align-items: center; justify-content: space-between; }
+.brand { font-size: 20px; font-weight: 800; letter-spacing: -0.05em; }
+.brand span { color: var(--acid); }
+.nav-links { display: flex; gap: 40px; }
+.nav-links a { font-size: 11px; font-weight: 600; letter-spacing: 0.05em; color: #a9b3aa; position: relative; overflow: hidden; }
+.nav-links a::after { content: ''; position: absolute; bottom: -2px; left: 0; width: 100%; height: 1px; background: var(--acid); transform: translateX(-101%); transition: transform 0.4s var(--ease); }
+.nav-links a:hover::after { transform: translateX(0); }
+.nav-cta { border: 1px solid var(--line); padding: 14px 24px; border-radius: 100px; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; transition: 0.4s var(--ease); }
+.nav-cta:hover { background: var(--acid); color: #000; border-color: var(--acid); }
+
+/* Hero Section */
+.hero { min-height: 100vh; position: relative; display: flex; align-items: center; overflow: hidden; padding-top: 100px; }
+#canvas-network { position: absolute; inset: 0; z-index: 1; opacity: 0.6; }
+.hero-glow { position: absolute; width: 800px; height: 800px; right: -200px; top: 10%; background: radial-gradient(circle, rgba(182,255,74,0.15) 0%, transparent 60%); filter: blur(40px); animation: pulseGlow 10s ease-in-out infinite alternate; z-index: 0; }
+.hero-content { position: relative; z-index: 2; max-width: 900px; }
+.eyebrow { display: flex; align-items: center; gap: 12px; margin-bottom: 40px; color: var(--acid); border: 1px solid var(--line); padding: 8px 16px; border-radius: 100px; width: max-content; background: rgba(182,255,74,0.03); backdrop-filter: blur(10px); }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--acid); box-shadow: 0 0 15px var(--acid); animation: pulse 2s infinite; }
+.hero h1 { font-size: clamp(60px, 9vw, 140px); line-height: 0.9; letter-spacing: -0.06em; margin: 0; font-weight: 800; text-transform: uppercase; clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%); }
+.hero h1 .stroke { color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,0.3); }
+.hero h1 .green { color: var(--acid); text-shadow: 0 0 40px rgba(182,255,74,0.3); }
+.hero-desc { font-size: 18px; line-height: 1.6; color: #a1ada3; max-width: 500px; margin: 40px 0; font-weight: 400; }
+.hero-actions { display: flex; gap: 20px; }
+.btn { display: inline-flex; align-items: center; gap: 12px; padding: 18px 32px; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; border-radius: 100px; border: 1px solid var(--line); transition: 0.4s var(--ease); text-transform: uppercase; }
+.btn-primary { background: var(--acid); color: #000; border-color: var(--acid); }
+.btn-primary:hover { background: #c5ff6b; box-shadow: 0 10px 30px rgba(182,255,74,0.2); transform: translateY(-3px); }
+.btn-secondary:hover { border-color: var(--acid); color: var(--acid); transform: translateY(-3px); background: rgba(182,255,74,0.05); }
+
+/* Ticker */
+.ticker { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--panel); overflow: hidden; padding: 24px 0; }
+.ticker-track { display: flex; width: max-content; gap: 40px; }
+.ticker-item { font-size: 12px; letter-spacing: 0.15em; color: var(--muted); text-transform: uppercase; display: flex; align-items: center; gap: 40px; }
+.ticker-item b { color: var(--acid); font-size: 18px; }
+
+/* Sections Common */
+section { padding: 160px 0; position: relative; }
+.section-top { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 80px; }
+.kicker { color: var(--acid); margin-bottom: 20px; display: block; }
+.section-title { font-size: clamp(40px, 7vw, 90px); line-height: 0.95; letter-spacing: -0.05em; font-weight: 800; }
+.section-title .faint { color: #3a423b; -webkit-text-stroke: 1px #5a665b; }
+
+/* Grid / Cards Upgrades */
+.about-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 100px; align-items: center; }
+.about-copy { font-size: 28px; line-height: 1.5; color: #c9d3ca; font-weight: 500; letter-spacing: -0.02em; }
+.about-copy strong { color: #fff; }
+.about-copy em { color: var(--acid); font-style: normal; border-bottom: 1px solid var(--acid); }
+.terminal { background: rgba(10,13,11,0.6); border: 1px solid var(--line); border-radius: 12px; backdrop-filter: blur(20px); box-shadow: 0 30px 60px rgba(0,0,0,0.5); transform: perspective(1000px) rotateY(-5deg); transition: 0.5s var(--ease); overflow: hidden; }
+.terminal:hover { transform: perspective(1000px) rotateY(0); border-color: rgba(182,255,74,0.3); }
+
+/* Project Grid Premium Upgrades */
+.project-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px; }
+.project-card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; transition: 0.5s var(--ease); group; }
+.project-card:hover { border-color: var(--acid); transform: translateY(-10px); box-shadow: 0 20px 50px rgba(182,255,74,0.05); }
+.project-art { height: 350px; background: #0c100e; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.project-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, var(--panel), transparent); opacity: 0.8; }
+.project-info { padding: 40px; position: relative; z-index: 10; }
+.project-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.project-heading h3 { font-size: 32px; letter-spacing: -0.04em; margin: 0; }
+.project-heading .open { width: 50px; height: 50px; border: 1px solid var(--line); border-radius: 50%; display: grid; place-items: center; font-size: 20px; transition: 0.4s var(--ease); }
+.project-card:hover .open { background: var(--acid); color: #000; transform: rotate(45deg); border-color: var(--acid); }
+.project-info p { font-size: 15px; color: var(--muted); line-height: 1.6; margin-bottom: 30px; }
+.tags { display: flex; gap: 10px; flex-wrap: wrap; }
+.tag { font: 10px var(--mono); color: var(--acid); border: 1px solid rgba(182,255,74,0.2); padding: 8px 16px; border-radius: 100px; background: rgba(182,255,74,0.03); }
+
+/* Retaining your SVG art styles */
+.drone-svg, .shield, .car { animation: float 6s ease-in-out infinite; width: 60%; z-index: 2; position: relative; }
+.radar { position: absolute; width: 100%; height: 100%; opacity: 0.2; }
+.radar-sweep { position: absolute; inset: -50%; background: conic-gradient(from 0deg, transparent 70%, var(--acid)); animation: spin 4s linear infinite; }
+
+/* Contact Premium */
+.contact-inner { text-align: center; padding: 100px; background: linear-gradient(to bottom, transparent, rgba(182,255,74,0.02)); border: 1px solid var(--line); border-radius: 24px; position: relative; overflow: hidden; }
+.contact h2 { font-size: clamp(60px, 10vw, 150px); letter-spacing: -0.06em; line-height: 1; margin: 20px 0 40px; }
+.contact h2 span { color: var(--acid); font-style: italic; padding-right: 20px; }
+
+/* Animations */
+@keyframes pulseGlow { 0% { opacity: 0.5; transform: scale(0.9); } 100% { opacity: 0.8; transform: scale(1.1); } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="cursor-dot" id="cDot"></div>
+<div class="cursor-outline" id="cOutline"></div>
+
+<nav class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top">ARYAN<span>®</span></a>
+    <div class="nav-links">
+      <a class="magnetic" href="#about">ABOUT</a>
+      <a class="magnetic" href="#projects">PROJECTS</a>
+      <a class="magnetic" href="#skills">TOOLKIT</a>
+      <a class="magnetic" href="#contact">CONTACT</a>
+    </div>
+    <a class="nav-cta magnetic" href="#contact">LET'S CONNECT ↗</a>
+  </div>
+</nav>
+
+<main id="top">
+  <section class="hero">
+    <canvas id="canvas-network"></canvas>
+    <div class="hero-glow"></div>
+    <div class="wrap">
+      <div class="hero-content">
+        <div class="eyebrow mono gs-reveal"><span class="live-dot"></span> CS UNDERGRAD · BUILDER IN PROGRESS</div>
+        <h1 class="gs-title">IDEAS INTO<br><span class="stroke">REAL</span> <span class="green">THINGS.</span></h1>
+        <p class="hero-desc gs-reveal">I’m Aryan — a computer science student exploring the space between intelligent software, connected hardware, and experiences people actually want to use.</p>
+        <div class="hero-actions gs-reveal">
+          <a class="btn btn-primary magnetic" href="#projects">EXPLORE MY WORK ↗</a>
+          <a class="btn btn-secondary magnetic" href="#about">A LITTLE ABOUT ME ↓</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker">
+    <div class="ticker-track" id="tickerTrack"></div>
+  </div>
+
+  <section id="about">
+    <div class="wrap">
+      <div class="section-top gs-fade">
+        <div>
+          <span class="kicker mono">01 / THE HUMAN BEHIND THE CODE</span>
+          <h2 class="section-title">Curious by default.<br><span class="faint">Builder by choice.</span></h2>
+        </div>
+      </div>
+      <div class="about-grid">
+        <div class="gs-fade-up">
+          <p class="about-copy">I’m studying <strong>Computer Science & Engineering at Shiv Nadar University</strong>, and I like projects that cross the boundary between <em>code and the physical world.</em></p><br>
+          <p class="about-copy">From wiring up a fire-detection drone to shaping product ideas for campus life, I’m interested in the full journey: <strong>understanding a problem, prototyping a solution, and making the details feel right.</strong></p>
+        </div>
+        <div class="terminal gs-fade-left">
+          <div style="padding: 15px 20px; border-bottom: 1px solid var(--line); display: flex; gap: 8px;">
+            <div style="width:12px; height:12px; border-radius:50%; background:#ff5f56;"></div>
+            <div style="width:12px; height:12px; border-radius:50%; background:#ffbd2e;"></div>
+            <div style="width:12px; height:12px; border-radius:50%; background:#27c93f;"></div>
+          </div>
+          <div style="padding: 30px; font-family: var(--mono); font-size: 13px; line-height: 2.2; color: #a9b7aa;">
+            <div><span class="acid">➜</span> <span style="color:#fff">whoami</span></div>
+            <div>computer_science_student.exe</div><br>
+            <div><span class="acid">➜</span> <span style="color:#fff">interests --list</span></div>
+            <div>[+] intelligent systems</div>
+            <div>[+] embedded + IoT</div>
+            <div>[+] product thinking</div><br>
+            <div><span class="acid">➜</span> <span style="color:#fff">status</span></div>
+            <div>learning in public; building in private <span style="display:inline-block; width:8px; height:14px; background:var(--acid); animation: pulse 1s infinite;"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="wrap">
+      <div class="section-top gs-fade">
+        <div>
+          <span class="kicker mono">02 / SELECTED EXPERIMENTS</span>
+          <h2 class="section-title">Proof of <span class="faint">curiosity.</span></h2>
+        </div>
+      </div>
+      
+      <div class="project-grid">
+        <!-- Project 1[cite: 1] -->
+        <article class="project-card gs-fade-up">
+          <div class="project-art">
+            <div class="radar"><div class="radar-sweep"></div></div>
+            <svg class="drone-svg" viewBox="0 0 500 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <g stroke="#b6ff4a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M250 140 L145 90 L88 90 M250 140 L355 90 L412 90 M250 140 L150 205 L105 205 M250 140 L350 205 L395 205"/>
+                <path d="M205 125 L230 105 L270 105 L295 125 L285 155 L215 155 Z" fill="#0a0d0b"/>
+                <circle cx="76" cy="90" r="30" fill="#0a0d0b"/><circle cx="424" cy="90" r="30" fill="#0a0d0b"/>
+                <circle cx="95" cy="205" r="25" fill="#0a0d0b"/><circle cx="405" cy="205" r="25" fill="#0a0d0b"/>
+              </g>
+            </svg>
+          </div>
+          <div class="project-info">
+            <div class="project-heading"><h3>𝜙-DRO / Fire Drone</h3><span class="open">↗</span></div>
+            <p>A first-year engineering project exploring aerial fire-risk detection with smoke and motion sensing, a wireless alert dashboard, and flight-controller integration.</p>
+            <div class="tags"><span class="tag">ESP32</span><span class="tag">MQ-135</span><span class="tag">Hardware</span></div>
+          </div>
+        </article>
+
+        <!-- Project 2[cite: 1] -->
+        <article class="project-card gs-fade-up" style="transition-delay: 0.1s;">
+          <div class="project-art" style="background: radial-gradient(circle at center, #111a1b, #050706);">
+            <svg class="car" viewBox="0 0 220 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M32 63 L48 37 Q53 28 67 28 H145 Q158 28 166 41 L184 64 Q196 67 198 79 V87 H20 V76 Q21 67 32 63Z" fill="#1b3434" stroke="#b6ff4a" stroke-width="3"/>
+              <circle cx="57" cy="85" r="14" fill="#050706" stroke="#b6ff4a" stroke-width="3"/>
+              <circle cx="163" cy="85" r="14" fill="#050706" stroke="#b6ff4a" stroke-width="3"/>
+            </svg>
+          </div>
+          <div class="project-info">
+            <div class="project-heading"><h3>VANTA / Mobility</h3><span class="open">↗</span></div>
+            <p>A premium campus cab concept focused on safer rides, driver verification, route visibility, and a more thoughtful student mobility experience.</p>
+            <div class="tags"><span class="tag">UI/UX</span><span class="tag">Product Design</span><span class="tag">Figma</span></div>
+          </div>
+        </article>
+        
+        <!-- Project 3[cite: 1] -->
+        <article class="project-card gs-fade-up">
+          <div class="project-art">
+             <svg class="shield" viewBox="0 0 150 175" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M75 8 L132 30 V76 C132 113 108 145 75 164 C42 145 18 113 18 76 V30 L75 8Z" stroke="#b6ff4a" stroke-width="4" fill="#0a0d0b"/>
+              <path d="M50 79 L67 96 L101 61" stroke="#b6ff4a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="project-info">
+            <div class="project-heading"><h3>DRDO / Assurance</h3><span class="open">↗</span></div>
+            <p>Hackathon-oriented web work exploring a clear, trustworthy interface for a defence-focused assurance workflow. Scalable and secure by design.</p>
+            <div class="tags"><span class="tag">Web Dev</span><span class="tag">Hackathon</span><span class="tag">Security</span></div>
+          </div>
+        </article>
+
+        <!-- Project 4[cite: 1] -->
+        <article class="project-card gs-fade-up" style="transition-delay: 0.1s;">
+          <div class="project-art" style="background: linear-gradient(45deg, #0a0d0b, #121814);">
+             <div style="font-size: 80px; font-weight: 800; color: transparent; -webkit-text-stroke: 2px var(--acid); opacity: 0.5;">OS</div>
+          </div>
+          <div class="project-info">
+            <div class="project-heading"><h3>Campus OS</h3><span class="open">↗</span></div>
+            <p>A family of campus-life concepts — CourseLens, Campus Gigs, housing, and student dashboards — imagined as a more connected university experience.</p>
+            <div class="tags"><span class="tag">System Design</span><span class="tag">Product Thinking</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <div class="contact-inner gs-fade-up">
+        <span class="kicker mono">05 / YOUR MOVE</span>
+        <h2>Have a good<br><span>problem?</span></h2>
+        <p style="color: var(--muted); max-width: 500px; margin: 0 auto 40px; line-height: 1.6; font-size: 16px;">I'm always up for interesting ideas, thoughtful collaboration, hackathons, and opportunities to learn by building.</p>
+        <div class="hero-actions" style="justify-content: center;">
+          <a class="btn btn-primary magnetic" href="https://github.com/AryanExE-x" target="_blank">GITHUB ↗</a>
+          <a class="btn btn-secondary magnetic" href="https://www.linkedin.com/in/aryanprasad8888/" target="_blank">LINKEDIN ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+// --- 1. LENIS SMOOTH SCROLL ---
+const lenis = new Lenis({ duration: 1.2, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), direction: 'vertical', gestureDirection: 'vertical', smooth: true, mouseMultiplier: 1, smoothTouch: false });
+function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+requestAnimationFrame(raf);
+
+// --- 2. PREMIUM CURSOR PHYSICS ---
+const cDot = document.getElementById('cDot'), cOutline = document.getElementById('cOutline');
+let mouse = { x: 0, y: 0 }, dotPos = { x: 0, y: 0 }, outlinePos = { x: 0, y: 0 };
+window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+gsap.ticker.add(() => {
+  dotPos.x += (mouse.x - dotPos.x) * 0.5; dotPos.y += (mouse.y - dotPos.y) * 0.5;
+  outlinePos.x += (mouse.x - outlinePos.x) * 0.15; outlinePos.y += (mouse.y - outlinePos.y) * 0.15;
+  gsap.set(cDot, { x: dotPos.x, y: dotPos.y });
+  gsap.set(cOutline, { x: outlinePos.x, y: outlinePos.y });
+});
+document.querySelectorAll('a, button, .project-card').forEach(el => {
+  el.addEventListener('mouseenter', () => cOutline.classList.add('hover'));
+  el.addEventListener('mouseleave', () => cOutline.classList.remove('hover'));
+});
+
+// --- 3. MAGNETIC BUTTONS (GSAP) ---
+document.querySelectorAll('.magnetic').forEach(btn => {
+  btn.addEventListener('mousemove', e => {
+    const rect = btn.getBoundingClientRect();
+    const x = (e.clientX - rect.left - rect.width / 2) * 0.4;
+    const y = (e.clientY - rect.top - rect.height / 2) * 0.4;
+    gsap.to(btn, { x: x, y: y, duration: 0.5, ease: "power2.out" });
+  });
+  btn.addEventListener('mouseleave', () => { gsap.to(btn, { x: 0, y: 0, duration: 0.7, ease: "elastic.out(1, 0.3)" }); });
+});
+
+// --- 4. GSAP SCROLL ANIMATIONS ---
+gsap.registerPlugin(ScrollTrigger);
+
+// Hero Title Animation
+gsap.fromTo('.gs-title', { y: 100, opacity: 0, rotationX: -20 }, { y: 0, opacity: 1, rotationX: 0, duration: 1.5, ease: "power4.out", delay: 0.2 });
+gsap.fromTo('.gs-reveal', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 1, stagger: 0.2, ease: "power3.out", delay: 0.5 });
+
+// Scroll Triggers for Sections
+document.querySelectorAll('.gs-fade').forEach(el => {
+  gsap.fromTo(el, { opacity: 0, y: 50 }, { scrollTrigger: { trigger: el, start: "top 80%" }, opacity: 1, y: 0, duration: 1, ease: "power3.out" });
+});
+document.querySelectorAll('.gs-fade-up').forEach(el => {
+  gsap.fromTo(el, { opacity: 0, y: 100 }, { scrollTrigger: { trigger: el, start: "top 85%" }, opacity: 1, y: 0, duration: 1, ease: "power3.out" });
+});
+document.querySelectorAll('.gs-fade-left').forEach(el => {
+  gsap.fromTo(el, { opacity: 0, x: 100 }, { scrollTrigger: { trigger: el, start: "top 80%" }, opacity: 1, x: 0, duration: 1, ease: "power3.out" });
+});
+
+// Nav Scrolled State
+window.addEventListener('scroll', () => { document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 50); });
+
+// --- 5. INTERACTIVE CANVAS CONSTELLATION ---
+const canvas = document.getElementById('canvas-network');
+const ctx = canvas.getContext('2d');
+let width, height, particles = [];
+function resize() { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; }
+window.addEventListener('resize', resize); resize();
+
+class Particle {
+  constructor() {
+    this.x = Math.random() * width; this.y = Math.random() * height;
+    this.vx = (Math.random() - 0.5) * 0.5; this.vy = (Math.random() - 0.5) * 0.5;
+    this.radius = Math.random() * 2;
+  }
+  update() {
+    this.x += this.vx; this.y += this.vy;
+    if(this.x < 0 || this.x > width) this.vx *= -1;
+    if(this.y < 0 || this.y > height) this.vy *= -1;
+    
+    // Mouse interaction
+    let dx = mouse.x - this.x, dy = mouse.y - this.y;
+    let dist = Math.sqrt(dx*dx + dy*dy);
+    if(dist < 150) {
+      this.x -= dx * 0.02; this.y -= dy * 0.02;
+    }
+  }
+  draw() {
+    ctx.beginPath(); ctx.arc(this.x, this.y, this.radius, 0, Math.PI*2);
+    ctx.fillStyle = '#b6ff4a'; ctx.fill();
+  }
+}
+for(let i=0; i<80; i++) particles.push(new Particle());
+
+function animateCanvas() {
+  ctx.clearRect(0, 0, width, height);
+  for(let i=0; i<particles.length; i++) {
+    particles[i].update(); particles[i].draw();
+    for(let j=i+1; j<particles.length; j++) {
+      let dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y;
+      let dist = Math.sqrt(dx*dx + dy*dy);
+      if(dist < 120) {
+        ctx.beginPath(); ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(182, 255, 74, ${1 - dist/120})`;
+        ctx.lineWidth = 0.5; ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(animateCanvas);
+}
+animateCanvas();
+
+// Infinite Ticker
+const tItems = ['COMPUTER SCIENCE', 'AI / ML', 'EMBEDDED SYSTEMS', 'IOT', 'PRODUCT THINKING', 'JAVA · C++'];
+document.getElementById('tickerTrack').innerHTML = [...tItems, ...tItems, ...tItems].map(t => `<div class="ticker-item"><b>✳</b>${t}</div>`).join('');
+gsap.to('.ticker-track', { xPercent: -50, ease: "none", duration: 30, repeat: -1 });
+</script>
+</body>
+</html>

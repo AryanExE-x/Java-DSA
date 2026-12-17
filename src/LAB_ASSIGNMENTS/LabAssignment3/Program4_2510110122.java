@@ -29,6 +29,7 @@ class BankAccount {
         }
         else{
             System.out.println("Insufficient balance.");
+            System.out.println();
         }
     }
 

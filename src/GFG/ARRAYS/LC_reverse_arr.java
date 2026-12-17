@@ -1,4 +1,4 @@
-
+package GFG.ARRAYS;
 public class LC_reverse_arr {
     static void main(String[] args) {
         int[] arr= {1,2,3,45,6,7};

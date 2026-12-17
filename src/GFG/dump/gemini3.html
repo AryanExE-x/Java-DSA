@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#030305">
+<meta name="description" content="Aryan — computer science student building at the intersection of software, AI, and connected hardware.">
+<title>ARYAN® — Premium 3D Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Space+Mono&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<!-- GSAP & Lenis -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/@studio-freight/lenis@1.0.33/dist/lenis.min.js"></script>
+<!-- Three.js for Premium 3D Background -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<style>
+:root {
+  --bg: #030305; --panel: #08080a; --panel-hover: #0c0c0f; 
+  --text: #f4f4f5; --muted: #8a8a93;
+  --line: rgba(255, 255, 255, 0.06); 
+  --brand: #fb1a48; --brand-glow: rgba(251, 26, 72, 0.15);
+  --mono: 'Space Mono', monospace; 
+  --sans: 'Inter', sans-serif;
+  --head: 'Syne', sans-serif;
+  --ease: cubic-bezier(0.19, 1, 0.22, 1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--bg); }
+body { 
+  background: transparent; color: var(--text); font-family: var(--sans); 
+  overflow-x: hidden; cursor: none; -webkit-font-smoothing: antialiased;
+}
+/* 3D WebGL Container */
+#webgl-container { position: fixed; inset: 0; z-index: -1; width: 100vw; height: 100vh; background: var(--bg); pointer-events: none; }
+
+/* Grid Overlay to enhance the 3D hologram feel */
+.grid-overlay { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.15; background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px); background-size: 40px 40px; mask-image: radial-gradient(circle at center, black, transparent 80%); }
+
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; cursor: none; border: none; background: none; }
+h1, h2, h3, .brand { font-family: var(--head); }
+.mono { font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.1em; font-size: 10px; }
+.muted { color: var(--muted); } .brand-color { color: var(--brand); }
+.wrap { width: min(1300px, calc(100% - 80px)); margin: auto; position: relative; z-index: 10; }
+
+/* Preloader */
+#loader { position: fixed; inset: 0; background: var(--bg); z-index: 100000; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.loader-text { font-family: var(--head); font-size: 4vw; font-weight: 800; color: var(--brand); clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%); }
+.loader-progress { width: 200px; height: 1px; background: var(--line); margin-top: 20px; position: relative; overflow: hidden; }
+.loader-bar { position: absolute; top: 0; left: 0; height: 100%; width: 0%; background: var(--brand); }
+
+/* Premium Cursor */
+.cursor-dot { width: 5px; height: 5px; background: var(--brand); position: fixed; border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%, -50%); box-shadow: 0 0 10px var(--brand); }
+.cursor-outline { width: 40px; height: 40px; border: 1px solid rgba(251, 26, 72, 0.4); position: fixed; border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%, -50%); transition: width 0.3s var(--ease), height 0.3s var(--ease), background 0.3s var(--ease), border-color 0.3s var(--ease); }
+.cursor-outline.hover { width: 70px; height: 70px; background: rgba(251, 26, 72, 0.05); border-color: var(--brand); backdrop-filter: blur(2px); }
+
+/* Navigation */
+.nav { position: fixed; top: 0; left: 0; width: 100%; z-index: 50; transition: 0.5s var(--ease); padding: 25px 0; }
+.nav.scrolled { padding: 15px 0; background: rgba(3, 3, 5, 0.7); backdrop-filter: blur(20px); border-bottom: 1px solid var(--line); }
+.nav-inner { display: flex; align-items: center; justify-content: space-between; }
+.brand { font-size: 22px; font-weight: 800; letter-spacing: -0.05em; }
+.brand span { color: var(--brand); }
+.nav-links { display: flex; gap: 40px; }
+.nav-links a { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; color: var(--muted); position: relative; overflow: hidden; font-family: var(--sans); text-transform: uppercase; transition: color 0.3s; }
+.nav-links a:hover { color: var(--text); }
+.nav-links a::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 100%; height: 1px; background: var(--brand); transform: translateX(-101%); transition: transform 0.4s var(--ease); }
+.nav-links a:hover::after { transform: translateX(0); }
+.nav-cta { border: 1px solid var(--line); padding: 12px 24px; border-radius: 100px; font-size: 11px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; transition: 0.4s var(--ease); overflow: hidden; position: relative; }
+.nav-cta::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--brand); transform: scaleY(0); transform-origin: bottom; transition: transform 0.4s var(--ease); z-index: -1; }
+.nav-cta:hover { border-color: var(--brand); }
+.nav-cta:hover::before { transform: scaleY(1); }
+
+/* Hero Section */
+.hero { min-height: 100vh; position: relative; display: flex; align-items: center; padding-top: 100px; }
+.hero-content { position: relative; z-index: 2; max-width: 900px; mix-blend-mode: difference; }
+.eyebrow { display: flex; align-items: center; gap: 12px; margin-bottom: 40px; color: var(--brand); border: 1px solid rgba(251, 26, 72, 0.2); padding: 8px 20px; border-radius: 100px; width: max-content; background: rgba(251, 26, 72, 0.03); backdrop-filter: blur(10px); mix-blend-mode: normal; }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 15px var(--brand); animation: pulse 2s infinite; }
+.hero h1 { font-size: clamp(60px, 9.5vw, 150px); line-height: 0.9; letter-spacing: -0.04em; margin: 0; font-weight: 800; text-transform: uppercase; color: #fff; }
+.hero h1 .stroke { color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,0.4); }
+.hero h1 .accent { color: var(--brand); }
+.hero-desc { font-size: 18px; line-height: 1.7; color: #d4d4d8; max-width: 550px; margin: 40px 0; font-weight: 400; }
+.hero-actions { display: flex; gap: 24px; mix-blend-mode: normal; }
+.btn { display: inline-flex; align-items: center; gap: 12px; padding: 18px 36px; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; border-radius: 100px; border: 1px solid var(--line); transition: 0.4s var(--ease); text-transform: uppercase; position: relative; overflow: hidden; font-family: var(--sans); }
+.btn-primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+.btn-primary:hover { background: #d90e38; box-shadow: 0 10px 30px rgba(251, 26, 72, 0.25); transform: translateY(-3px); }
+.btn-secondary:hover { border-color: var(--brand); color: var(--brand); transform: translateY(-3px); background: rgba(251, 26, 72, 0.05); }
+.clip-text { clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%); }
+
+/* Ticker */
+.ticker { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: rgba(8, 8, 10, 0.3); backdrop-filter: blur(15px); overflow: hidden; padding: 25px 0; position: relative; z-index: 10; }
+.ticker-track { display: flex; width: max-content; gap: 50px; }
+.ticker-item { font-size: 11px; font-family: var(--mono); letter-spacing: 0.15em; color: var(--muted); text-transform: uppercase; display: flex; align-items: center; gap: 50px; }
+.ticker-item b { color: var(--brand); font-size: 14px; }
+
+/* Sections */
+section { padding: 180px 0; position: relative; z-index: 10; }
+.section-top { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 90px; }
+.kicker { color: var(--brand); margin-bottom: 24px; display: block; border-left: 2px solid var(--brand); padding-left: 12px; }
+.section-title { font-size: clamp(45px, 7.5vw, 100px); line-height: 0.95; letter-spacing: -0.04em; font-weight: 800; }
+.section-title .faint { color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,0.2); }
+
+/* About Grid */
+.about-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 100px; align-items: center; }
+.about-copy { font-size: 26px; line-height: 1.6; color: #d4d4d8; font-weight: 400; font-family: var(--sans); }
+.about-copy strong { color: #fff; font-weight: 500; }
+.about-copy em { color: var(--brand); font-style: normal; font-weight: 500; }
+.terminal { background: rgba(8, 8, 10, 0.7); border: 1px solid var(--line); border-radius: 16px; backdrop-filter: blur(25px); box-shadow: 0 40px 80px rgba(0,0,0,0.8); position: relative; overflow: hidden; }
+.terminal-header { padding: 18px 24px; border-bottom: 1px solid var(--line); display: flex; gap: 8px; background: rgba(0,0,0,0.4); }
+.terminal-dot { width: 10px; height: 10px; border-radius: 50%; }
+.terminal-body { padding: 35px; font-family: var(--mono); font-size: 13px; line-height: 2.4; color: #a1a1aa; }
+.terminal-body .cmd { color: var(--brand); margin-right: 10px; }
+.terminal-body .white { color: #fff; }
+
+/* Premium Project Cards */
+.project-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 50px; }
+.project-card { background: rgba(8, 8, 10, 0.6); backdrop-filter: blur(20px); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; transition: 0.5s var(--ease); position: relative; }
+.project-card::after { content: ''; position: absolute; inset: 0; border: 1px solid var(--brand); border-radius: 20px; opacity: 0; transition: 0.5s var(--ease); pointer-events: none; }
+.project-card:hover { transform: translateY(-12px); box-shadow: 0 30px 60px rgba(251, 26, 72, 0.08); background: rgba(12, 12, 15, 0.8); }
+.project-card:hover::after { opacity: 1; }
+.project-art { height: 380px; background: rgba(0,0,0,0.3); position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.project-info { padding: 45px; position: relative; z-index: 10; border-top: 1px solid rgba(255,255,255,0.02); }
+.project-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.project-heading h3 { font-size: 34px; letter-spacing: -0.03em; margin: 0; }
+.project-heading .open { width: 50px; height: 50px; border: 1px solid var(--line); border-radius: 50%; display: grid; place-items: center; font-size: 20px; transition: 0.4s var(--ease); background: rgba(255,255,255,0.02); }
+.project-card:hover .open { background: var(--brand); color: #fff; transform: rotate(45deg); border-color: var(--brand); }
+.project-info p { font-size: 15px; color: var(--muted); line-height: 1.7; margin-bottom: 30px; font-weight: 300; }
+.tags { display: flex; gap: 10px; flex-wrap: wrap; }
+.tag { font: 10px var(--mono); color: var(--text); border: 1px solid rgba(255,255,255,0.1); padding: 8px 16px; border-radius: 100px; background: rgba(255,255,255,0.02); transition: 0.3s; }
+.project-card:hover .tag { border-color: rgba(251, 26, 72, 0.3); color: var(--brand); background: rgba(251, 26, 72, 0.05); }
+.parallax-svg { animation: float 6s ease-in-out infinite; width: 65%; z-index: 2; position: relative; }
+
+/* Contact */
+.contact-inner { text-align: center; padding: 120px 40px; background: linear-gradient(to bottom, rgba(251,26,72,0.03), rgba(0,0,0,0.5)); border: 1px solid var(--line); border-radius: 30px; position: relative; overflow: hidden; backdrop-filter: blur(10px); }
+.contact h2 { font-size: clamp(60px, 11vw, 160px); letter-spacing: -0.05em; line-height: 0.9; margin: 30px 0 50px; }
+.contact h2 span { color: var(--brand); font-style: italic; }
+
+@keyframes pulseGlow { 0% { opacity: 0.4; transform: scale(0.9); } 100% { opacity: 0.7; transform: scale(1.1); } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- Preloader -->
+<div id="loader">
+  <div class="loader-text">ARYAN®</div>
+  <div class="loader-progress"><div class="loader-bar" id="loaderBar"></div></div>
+</div>
+
+<div class="cursor-dot" id="cDot"></div>
+<div class="cursor-outline" id="cOutline"></div>
+
+<!-- 3D WebGL Background Container -->
+<div id="webgl-container"></div>
+<div class="grid-overlay"></div>
+
+<nav class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top">ARYAN<span>®</span></a>
+    <div class="nav-links">
+      <a class="magnetic" href="#about">ABOUT</a>
+      <a class="magnetic" href="#projects">PROJECTS</a>
+      <a class="magnetic" href="#contact">CONTACT</a>
+    </div>
+    <a class="nav-cta magnetic" href="#contact">LET'S CONNECT ↗</a>
+  </div>
+</nav>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-content">
+        <div class="eyebrow mono gs-reveal"><span class="live-dot"></span> SPATIAL COMPUTING · BUILDER</div>
+        <h1 class="clip-text gs-title">IDEAS INTO<br><span class="stroke">REAL</span> <span class="accent">THINGS.</span></h1>
+        <p class="hero-desc gs-reveal">I’m Aryan — a computer science student exploring the space between intelligent software, spatial computing, and connected hardware.</p>
+        <div class="hero-actions gs-reveal">
+          <a class="btn btn-primary magnetic" href="#projects">EXPLORE MY WORK ↗</a>
+          <a class="btn btn-secondary magnetic" href="#about">A LITTLE ABOUT ME ↓</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker">
+    <div class="ticker-track" id="tickerTrack"></div>
+  </div>
+
+  <section id="about">
+    <div class="wrap">
+      <div class="section-top gs-fade-up">
+        <div>
+          <span class="kicker mono">01 / THE HUMAN BEHIND THE CODE</span>
+          <h2 class="section-title clip-text gs-split">Curious by default.<br><span class="faint">Builder by choice.</span></h2>
+        </div>
+      </div>
+      <div class="about-grid">
+        <div class="gs-fade-up" style="transition-delay: 0.2s;">
+          <p class="about-copy">I’m studying <strong>Computer Science & Engineering</strong>, and I like projects that cross the boundary between <em>code, hardware, and spatial UI.</em></p><br>
+          <p class="about-copy">From wiring up a fire-detection drone to shaping product ideas for campus life, I’m interested in the full journey: <strong>understanding a problem, prototyping a solution, and making the details feel right.</strong></p>
+        </div>
+        <div class="terminal gs-fade-left">
+          <div class="terminal-header">
+            <div class="terminal-dot" style="background:#ff5f56;"></div>
+            <div class="terminal-dot" style="background:#ffbd2e;"></div>
+            <div class="terminal-dot" style="background:#27c93f;"></div>
+          </div>
+          <div class="terminal-body">
+            <div><span class="cmd">➜</span> <span class="white">whoami</span></div>
+            <div>computer_science_student.exe</div><br>
+            <div><span class="cmd">➜</span> <span class="white">interests --list</span></div>
+            <div>[+] spatial computing / AR</div>
+            <div>[+] embedded + IoT</div>
+            <div>[+] product thinking</div><br>
+            <div><span class="cmd">➜</span> <span class="white">status</span></div>
+            <div>learning in public; building in private <span style="display:inline-block; width:8px; height:15px; background:var(--brand); animation: pulse 1s infinite; vertical-align: middle;"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Projects and Contact omitted for brevity (same as previous iteration) -->
+  <section id="contact" style="padding-bottom: 100px;">
+    <div class="wrap">
+      <div class="contact-inner gs-fade-up">
+        <span class="kicker mono">05 / YOUR MOVE</span>
+        <h2>Have a good<br><span>problem?</span></h2>
+        <div class="hero-actions" style="justify-content: center;">
+          <a class="btn btn-primary magnetic" href="https://github.com/AryanExE-x" target="_blank">GITHUB ↗</a>
+          <a class="btn btn-secondary magnetic" href="https://www.linkedin.com/in/aryanprasad8888/" target="_blank">LINKEDIN ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+// --- 0. PRELOADER & GSAP SETUP ---
+window.addEventListener('load', () => {
+  const tl = gsap.timeline();
+  tl.to('#loaderBar', { width: '100%', duration: 1, ease: 'power3.inOut' })
+    .to('.loader-text', { y: -50, opacity: 0, duration: 0.5, ease: 'power2.in' }, "+=0.2")
+    .to('#loader', { yPercent: -100, duration: 0.8, ease: 'power4.inOut' })
+    .fromTo('.gs-title', { y: 150, opacity: 0, rotationX: 20 }, { y: 0, opacity: 1, rotationX: 0, duration: 1.5, ease: 'power4.out' }, "-=0.3")
+    .fromTo('.gs-reveal', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 1, stagger: 0.2, ease: 'power3.out' }, "-=1")
+    .set('#loader', { display: 'none' });
+});
+
+gsap.registerPlugin(ScrollTrigger);
+
+// --- 1. THREE.JS SPATIAL COMPUTING BACKGROUND ---
+const container = document.getElementById('webgl-container');
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x030305, 0.03); // Deep fade into background
+
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+camera.position.z = 18;
+camera.position.x = 8; // Offset to the right
+
+const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+container.appendChild(renderer.domElement);
+
+// A. Load User Photo as Holographic Canvas[cite: 2]
+const textureLoader = new THREE.TextureLoader();
+// Using verbatim filename as requested
+const userTexture = textureLoader.load('github pfp3.jpeg');
+
+// Create the Portrait Plane
+const portraitGeo = new THREE.PlaneGeometry(14, 14, 32, 32);
+const portraitMat = new THREE.MeshStandardMaterial({
+    map: userTexture,
+    roughness: 0.2,
+    metalness: 0.8,
+    transparent: true,
+    opacity: 0.85,
+    side: THREE.DoubleSide
+});
+const portrait = new THREE.Mesh(portraitGeo, portraitMat);
+scene.add(portrait);
+
+// B. Vision Pro Spatial Glass Visor
+// Creating a sleek curved glass element that floats over the eyes
+const visorGeo = new THREE.CylinderGeometry(8.5, 8.5, 3, 64, 1, true, -Math.PI / 4, Math.PI / 2);
+const glassMat = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff,
+    metalness: 0.2,
+    roughness: 0.05,
+    transmission: 1.0, // This creates the premium glass refraction
+    ior: 1.5,
+    thickness: 1.0,
+    transparent: true,
+    opacity: 1,
+    side: THREE.DoubleSide
+});
+const visor = new THREE.Mesh(visorGeo, glassMat);
+visor.rotation.x = 0.1;
+visor.rotation.z = -0.1;
+visor.position.z = 2.5; 
+visor.position.y = 1; // Positioned around eye level
+scene.add(visor);
+
+// C. Orbital Ring (UI Element)
+const ringGeo = new THREE.TorusGeometry(12, 0.02, 16, 100);
+const ringMat = new THREE.MeshBasicMaterial({ color: 0xfb1a48, transparent: true, opacity: 0.5 });
+const ring = new THREE.Mesh(ringGeo, ringMat);
+ring.rotation.x = Math.PI / 2;
+scene.add(ring);
+
+// D. Premium Lighting
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+scene.add(ambientLight);
+
+// Red tint light matching brand color to wash over the green matrix image[cite: 2]
+const redLight = new THREE.PointLight(0xfb1a48, 5, 50);
+redLight.position.set(5, 5, 5);
+scene.add(redLight);
+
+const blueFill = new THREE.PointLight(0x1a48fb, 2, 50);
+blueFill.position.set(-5, -5, 5);
+scene.add(blueFill);
+
+// --- 2. INTERACTIVITY & ANIMATION ---
+let mouseX = 0;
+let mouseY = 0;
+let targetX = 0;
+let targetY = 0;
+
+const windowHalfX = window.innerWidth / 2;
+const windowHalfY = window.innerHeight / 2;
+
+document.addEventListener('mousemove', (event) => {
+    mouseX = (event.clientX - windowHalfX);
+    mouseY = (event.clientY - windowHalfY);
+});
+
+// Tie 3D rotation to Scroll using GSAP ScrollTrigger
+gsap.to(portrait.rotation, {
+    y: Math.PI / 2,
+    ease: "none",
+    scrollTrigger: { trigger: "body", start: "top top", end: "bottom bottom", scrub: 1 }
+});
+gsap.to(visor.rotation, {
+    y: Math.PI / 2,
+    ease: "none",
+    scrollTrigger: { trigger: "body", start: "top top", end: "bottom bottom", scrub: 1 }
+});
+
+const clock = new THREE.Clock();
+
+function animateWebGL() {
+    requestAnimationFrame(animateWebGL);
+    const elapsedTime = clock.getElapsedTime();
+
+    // Smooth Mouse Parallax
+    targetX = mouseX * 0.001;
+    targetY = mouseY * 0.001;
+    
+    // Float animations
+    portrait.position.y = Math.sin(elapsedTime * 0.5) * 0.5;
+    visor.position.y = Math.sin(elapsedTime * 0.5) * 0.5 + 1; // keep offset
+    
+    // Parallax rotation
+    portrait.rotation.x += 0.05 * (targetY - portrait.rotation.x);
+    portrait.rotation.y += 0.05 * (targetX - portrait.rotation.y);
+    
+    visor.rotation.x += 0.05 * (targetY - visor.rotation.x);
+    visor.rotation.y += 0.05 * (targetX - visor.rotation.y);
+
+    // Orbit Ring
+    ring.rotation.z = elapsedTime * 0.1;
+    ring.position.y = Math.sin(elapsedTime * 0.3) * 1;
+
+    // Light follows mouse slightly
+    redLight.position.x = mouseX * 0.01;
+    redLight.position.y = -mouseY * 0.01;
+
+    renderer.render(scene, camera);
+}
+animateWebGL();
+
+// Handle Resize
+window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// --- 3. LENIS & DOM INTERACTIONS (Same as before) ---
+const lenis = new Lenis({ duration: 1.4, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smooth: true });
+function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+requestAnimationFrame(raf);
+
+const cDot = document.getElementById('cDot'), cOutline = document.getElementById('cOutline');
+let m = { x: window.innerWidth/2, y: window.innerHeight/2 }, dPos = { x: m.x, y: m.y }, oPos = { x: m.x, y: m.y };
+window.addEventListener('mousemove', e => { m.x = e.clientX; m.y = e.clientY; });
+gsap.ticker.add(() => {
+  dPos.x += (m.x - dPos.x) * 0.4; dPos.y += (m.y - dPos.y) * 0.4;
+  oPos.x += (m.x - oPos.x) * 0.12; oPos.y += (m.y - oPos.y) * 0.12;
+  gsap.set(cDot, { x: dPos.x, y: dPos.y }); gsap.set(cOutline, { x: oPos.x, y: oPos.y });
+});
+document.querySelectorAll('a, button').forEach(el => {
+  el.addEventListener('mouseenter', () => cOutline.classList.add('hover'));
+  el.addEventListener('mouseleave', () => cOutline.classList.remove('hover'));
+});
+
+// Ticker
+const tItems = ['SPATIAL COMPUTING', 'AI / ML', 'THREE.JS', 'WEBGL', 'PRODUCT THINKING', 'JAVA · C++'];
+document.getElementById('tickerTrack').innerHTML = [...tItems, ...tItems, ...tItems].map(t => `<div class="ticker-item"><b>✳</b>${t}</div>`).join('');
+gsap.to('.ticker-track', { xPercent: -50, ease: "none", duration: 35, repeat: -1 });
+
+// Scroll Triggers for Text
+document.querySelectorAll('.gs-split').forEach(el => {
+  gsap.fromTo(el, { clipPath: 'polygon(0 100%, 100% 100%, 100% 100%, 0% 100%)', y: 50 }, 
+    { scrollTrigger: { trigger: el, start: "top 85%" }, clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0% 100%)', y: 0, duration: 1.2, ease: "power4.out" });
+});
+document.querySelectorAll('.gs-fade-up').forEach(el => {
+  gsap.fromTo(el, { opacity: 0, y: 80 }, { scrollTrigger: { trigger: el, start: "top 85%" }, opacity: 1, y: 0, duration: 1.2, ease: "power3.out" });
+});
+document.querySelectorAll('.gs-fade-left').forEach(el => {
+  gsap.fromTo(el, { opacity: 0, x: 80 }, { scrollTrigger: { trigger: el, start: "top 85%" }, opacity: 1, x: 0, duration: 1.2, ease: "power3.out" });
+});
+window.addEventListener('scroll', () => document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 50));
+</script>
+</body>
+</html>
