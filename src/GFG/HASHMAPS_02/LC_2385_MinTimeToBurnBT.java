@@ -18,7 +18,7 @@ class Pair{
         this.time=time;
     }
 }
-public class LC_MinTimeToBurnBT {
+public class LC_2385_MinTimeToBurnBT {
     //ek parent hashmap
     //ek burned hashet
     //ek queue for dfs
