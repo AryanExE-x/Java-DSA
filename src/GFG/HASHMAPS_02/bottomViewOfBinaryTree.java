@@ -8,6 +8,7 @@ import java.util.Queue;
 class Node{
     int data;
     Node left;
+    Node temp;
     Node right;
 }
 

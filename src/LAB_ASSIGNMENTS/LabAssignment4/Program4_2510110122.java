@@ -1,11 +1,11 @@
 package LAB_ASSIGNMENTS.LabAssignment4;
 
-import java.util.*;
+import java.util.Scanner;
 class Employee {
     int empId;
     String name;
     double salary;
-
+    double x;
     Employee(int empId, String name, double salary) {
         this.empId = empId;
         this.name = name;
