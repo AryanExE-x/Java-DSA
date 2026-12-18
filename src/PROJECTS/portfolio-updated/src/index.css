@@ -1,0 +1,400 @@
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-outer: #f0f2f5;
+  --bg-canvas: #fafbfc;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f2f4f7;
+  --bg-elevated: #ffffff;
+  --border-hairline: rgba(12, 16, 23, 0.08);
+  --border-strong: rgba(12, 16, 23, 0.16);
+  --text-primary: #0b0d12;
+  --text-secondary: #4a5260;
+  --text-muted: #667085;
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.1);
+  --stage-bg: #eef0f4;
+  --stage-line: rgba(15, 23, 42, 0.09);
+  --stage-wall: rgba(255, 255, 255, 0.55);
+  --header-bg: rgba(250, 251, 252, 0.78);
+  --shadow-card: 0 18px 45px -24px rgba(15, 23, 42, 0.18);
+  --shadow-elevated: 0 24px 60px -20px rgba(15, 23, 42, 0.25);
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+.dark {
+  --bg-outer: #040507;
+  --bg-canvas: #08090c;
+  --bg-surface: #0e1015;
+  --bg-subtle: #14171f;
+  --bg-elevated: #12151c;
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text-primary: #f4f5f7;
+  --text-secondary: #a8b0be;
+  --text-muted: #848d9e;
+  --accent: #3b82f6;
+  --accent-soft: rgba(59, 130, 246, 0.14);
+  --stage-bg: #0c0e13;
+  --stage-line: rgba(255, 255, 255, 0.07);
+  --stage-wall: rgba(255, 255, 255, 0.025);
+  --header-bg: rgba(8, 9, 12, 0.76);
+  --shadow-card: 0 20px 50px -24px rgba(0, 0, 0, 0.85);
+  --shadow-elevated: 0 30px 80px -20px rgba(0, 0, 0, 0.92);
+}
+
+html {
+  font-family: var(--font-body);
+  background-color: var(--bg-outer);
+  color: var(--text-primary);
+}
+
+body {
+  background-color: var(--bg-outer);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  transition: background-color 0.7s ease, color 0.7s ease;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Architectural matte-black side vignette for 1440px viewport presence */
+.portfolio-backdrop {
+  background-color: var(--bg-outer);
+  background-image: radial-gradient(
+    ellipse 90% 420px at 50% -60px,
+    rgba(59, 130, 246, 0.09),
+    transparent 70%
+  );
+}
+
+.dark .portfolio-backdrop {
+  background-image:
+    radial-gradient(ellipse 80% 460px at 50% -80px, rgba(59, 130, 246, 0.12), transparent 68%),
+    radial-gradient(circle at 12% 35%, rgba(255, 255, 255, 0.025), transparent 40%),
+    radial-gradient(circle at 88% 72%, rgba(59, 130, 246, 0.04), transparent 42%);
+}
+
+/* Architectural 3D room grid stage used inside UI Lab cards */
+.ui-room-stage {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--stage-bg);
+  background-image:
+    radial-gradient(ellipse 75% 65% at 50% 48%, rgba(255, 255, 255, 0.06), transparent 72%);
+}
+
+.ui-room-back {
+  background-image:
+    linear-gradient(to right, var(--stage-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--stage-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.ui-room-floor {
+  background-image:
+    linear-gradient(to right, var(--stage-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--stage-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  transform: perspective(260px) rotateX(62deg);
+  transform-origin: center top;
+}
+
+.ui-room-left {
+  background-image:
+    linear-gradient(to right, var(--stage-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--stage-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+  transform: perspective(260px) rotateY(58deg);
+  transform-origin: left center;
+}
+
+.ui-room-right {
+  background-image:
+    linear-gradient(to right, var(--stage-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--stage-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+  transform: perspective(260px) rotateY(-58deg);
+  transform-origin: right center;
+}
+
+/* Seamless marquee animations */
+@keyframes marquee-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marquee-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-marquee-left {
+  animation: marquee-left 36s linear infinite;
+}
+
+.animate-marquee-right {
+  animation: marquee-right 42s linear infinite;
+}
+
+.animate-marquee-slow {
+  animation: marquee-left 48s linear infinite;
+}
+
+.marquee-wrap:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+.marquee-paused .marquee-track {
+  animation-play-state: paused !important;
+}
+
+/* Subtle metallic text sheen for flagship accents */
+.text-luxury-gradient {
+  background: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 52%, #60a5fa 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+:root:not(.dark) .text-luxury-gradient {
+  background: linear-gradient(135deg, #090b10 0%, #334155 58%, #2563eb 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Accessible subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0.92;
+    transform: translateY(8px) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-dialog-in {
+  animation: dialog-in 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-popover-in {
+  animation: popover-in 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee-left,
+  .animate-marquee-right,
+  .animate-marquee-slow,
+  .animate-dialog-in,
+  .animate-popover-in {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Skills */
+.skill-card {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease,
+    background-color 0.7s ease;
+}
+.skill-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-strong) !important;
+}
+.skill-chip {
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+.skill-chip:hover {
+  color: var(--text-primary) !important;
+  border-color: var(--accent) !important;
+  background-color: var(--accent-soft) !important;
+}
+
+/* 3D dot cursor (only on mouse / trackpad devices) */
+html.has-3d-cursor,
+html.has-3d-cursor * {
+  cursor: none !important;
+}
+
+.cursor-3d-root {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  will-change: transform;
+}
+
+.cursor-3d-orb {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  will-change: transform;
+  /* Glossy sphere: specular highlight, body, core shadow */
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95) 0, rgba(255, 255, 255, 0) 32%),
+    radial-gradient(circle at 36% 32%, #8fb4ff 0%, #2563eb 48%, #0b1f5c 100%);
+  box-shadow:
+    inset -2px -3px 5px rgba(0, 8, 40, 0.55),
+    inset 1px 1px 2px rgba(255, 255, 255, 0.35),
+    0 4px 8px rgba(15, 30, 90, 0.35);
+}
+
+.cursor-3d-shadow {
+  position: absolute;
+  top: 6px;
+  left: -6px;
+  width: 12px;
+  height: 5px;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.28);
+  filter: blur(3px);
+}
+
+.dark .cursor-3d-orb {
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 1) 0, rgba(255, 255, 255, 0) 34%),
+    radial-gradient(circle at 36% 32%, #ffffff 0%, #c9d4ea 45%, #5b6b8c 100%);
+  box-shadow:
+    inset -2px -3px 5px rgba(10, 18, 40, 0.5),
+    inset 1px 1px 2px rgba(255, 255, 255, 0.6),
+    0 4px 9px rgba(0, 0, 0, 0.7);
+}
+
+.dark .cursor-3d-shadow {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+/* Resume: print exactly one clean page */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  /* Hide the whole site; only the resume dialog (rendered in a portal) prints */
+  #root,
+  .snowfall-canvas,
+  .cursor-3d-root,
+  .theme-sweep-canvas,
+  .no-print {
+    display: none !important;
+  }
+
+  .print-modal-root {
+    --text-primary: #000;
+    --text-secondary: #222;
+    --text-muted: #555;
+    --border-hairline: #d4d4d8;
+    --border-strong: #d4d4d8;
+    --bg-canvas: #fff;
+    --bg-surface: #fff;
+    position: static !important;
+    display: block !important;
+    padding: 0 !important;
+    background: #fff !important;
+    backdrop-filter: none !important;
+  }
+
+  .print-modal-dialog {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    animation: none !important;
+  }
+
+  .print-modal-header {
+    padding: 0 0 8px !important;
+  }
+
+  .print-modal-body {
+    overflow: visible !important;
+    padding: 12px 0 0 !important;
+  }
+
+  .resume-print {
+    display: flex !important;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .resume-print > * {
+    margin: 0 !important;
+    break-inside: avoid;
+  }
+
+  .resume-contact {
+    padding-bottom: 10px !important;
+  }
+}
