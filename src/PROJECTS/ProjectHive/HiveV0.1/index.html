@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hive · Image upscaler</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f2;color:#202222;font:15px system-ui,sans-serif}main,header{width:min(1080px,92%);margin:auto}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:14px}header{height:86px;border-bottom:1px solid #dcdeda}strong{font-size:27px;letter-spacing:-1.6px;display:flex;align-items:center;gap:10px}
+small,#state{font:600 12px monospace;letter-spacing:1px;text-transform:uppercase}#state{display:flex;align-items:center;gap:9px}#state:before{content:'';width:9px;height:9px;background:#999;border-radius:50%}#state.on:before{background:#14a86e}
+h1{font-size:clamp(34px,5vw,56px);letter-spacing:-.055em;margin:42px 0 8px}p{margin:0 0 26px;color:#606363;line-height:1.5}section{display:grid;grid-template-columns:1fr 330px;gap:22px}article,aside{background:white;border:1px solid #e2e3df;border-radius:21px;padding:20px;min-width:0}
+#scene{aspect-ratio:1.55;background:#eaeae6;position:relative;overflow:hidden;border-radius:12px}img{position:absolute;width:100%;height:100%;object-fit:contain}#scene small{position:absolute;top:14px;left:14px;background:#101820bd;color:white;padding:7px 10px;border-radius:6px}#scene small:last-child{left:auto;right:14px}
+#bar{position:absolute;top:0;bottom:0;left:50%;width:2px;background:white;pointer-events:none}#bar:after{content:'↔';position:absolute;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:white;padding:8px;color:black;font-size:20px}#slide{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize}#scene:has(:focus-visible){outline:3px solid blue}
+article .row{margin-top:18px;flex-wrap:wrap}button,a,input{font:inherit;border-radius:10px;padding:13px 16px}button,a{font-weight:650;text-decoration:none;background:#202222;color:white;border:0;cursor:pointer}button:hover,a:hover{filter:brightness(1.12)}button:disabled{cursor:default;opacity:.42}#go,a{background:#ffbe36;color:#17181a;display:block;text-align:center;width:100%;margin-top:14px}#key{width:100%;border:1px solid #ccc;margin-bottom:12px}form button{width:100%}#other{background:#eee;color:#222}#name{font-size:13px;overflow-wrap:anywhere;color:#616363}
+h2{font-size:20px;margin:9px 0;letter-spacing:-.6px;overflow-wrap:anywhere}aside{padding:26px}aside p{font-size:14px;margin-bottom:16px}hr{border:0;border-top:1px solid #e5e5e5;margin:24px 0}#message{margin:14px 0 0;font-size:14px}#stats{line-height:2}footer{font-size:13px;color:#646766;margin:24px 0} [hidden]{display:none!important}
+@media(max-width:800px){section{grid-template-columns:1fr}aside{grid-row:1}h1{margin-top:20px}header{height:66px}}
+</style><body>
+<header><strong><svg width="34" height="36" viewBox="0 0 34 36" fill="#ffb628"><path d="M17 0l9 5v10l-9 5-9-5V5zM7 17l9 5v10l-7 4-9-5V21zM27 17l7 4v10l-9 5-7-4V22z"/></svg>Hive</strong><span id="state">Disconnected</span></header>
+<main><h1>Image upscaler</h1><p>Send a photo to your worker and get a 3× larger PNG back.</p>
+<section><article><div id="scene">
+<img id="before" alt="Original"><img id="after" alt="Upscaled" hidden>
+<div id="bar" hidden></div><input type="range" aria-label="Before and after split" id="slide" hidden>
+<small>Original</small><small id="tag" hidden>3× AI</small></div>
+<div class="row"><span id="name"></span><input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden><button id="other">Choose image</button></div></article>
+<aside><small>Compute worker</small>
+<form><h2>Pair with a computer</h2><p>Enter the key shown in its Hive terminal.</p>
+<input id="key" required aria-label="Pairing key" placeholder="12-character key" autocomplete="off" spellcheck="false"><button>Connect</button></form>
+<div id="worker" hidden><h2 id="host"></h2><p id="stats"></p><button id="leave">Disconnect</button></div>
+<hr><small>Sub-pixel CNN · 3×</small>
+<button id="go" disabled>Upscale image →</button>
+<div id="message" role="status"></div><a id="save" hidden download="hive-3x.png">Download PNG ↓</a>
+</aside></section>
+<footer>JPEG, PNG or WebP · Up to 1 megapixel and 8 MB · Use only on a trusted private network</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), form=document.querySelector('form');
+let token='', photo, ready=false, running=false, label;
+function controls(){
+ $('go').disabled=!token||running||!ready;
+ $('other').disabled=$('leave').disabled=running;
+}
+function load(file,title){
+ if(!file)return;
+ ready=false;photo=file;label=title;controls();
+ for(const id of ['tag','bar','slide','after','save'])$(id).hidden=true;
+ $('message').textContent='';
+ $('name').textContent=label;
+ if($('save').href)URL.revokeObjectURL($('save').href);
+ $('save').removeAttribute('href');
+ if($('before').src)URL.revokeObjectURL($('before').src);
+ $('before').onload=()=>{
+   const {naturalWidth:w,naturalHeight:h}=$('before');
+   $('name').textContent=label+' · '+w+' × '+h;
+   ready=w*h<=1048576&&Math.max(w,h)<=4096&&file.size<=8388608;
+   if(!ready)$('message').textContent='Choose a smaller image (up to 1 MP, 4096 per side and 8 MiB).';
+   controls();
+ };
+ $('before').onerror=()=>{$('message').textContent='Could not read that image.'};
+ $('before').src=URL.createObjectURL(file);
+}
+function message(t){$('message').textContent=t}
+function disconnect(){
+ token='';$('state').textContent='Disconnected';$('state').className='';
+ form.hidden=false;$('worker').hidden=true;$('key').value='';controls();
+}
+async function api(path,k,options={}){
+ const r=await fetch(path,{...options,headers:{'X-Hive-Key':k},cache:'no-store'});
+ if(!r.ok){
+   if(r.status===401&&k===token)disconnect();
+   throw Error((await r.json()).detail||'Request failed');
+ }
+ return r;
+}
+function display(s){
+ $('host').textContent=s.host;
+ $('stats').textContent=s.engine+' · '+(s.busy?'Busy':'Ready')+' | CPU '+s.cpu+'% · RAM '+s.ram+'%';
+ $('state').textContent='Connected';$('state').className='on';
+}
+form.onsubmit=async e=>{
+ e.preventDefault();
+ const k=$('key').value.trim();
+ const button=form.querySelector('button');button.disabled=true;
+ try{
+   const s=await (await api('/status',k)).json();
+   token=k;form.hidden=true;$('worker').hidden=false;$('key').value='';
+   display(s);message('');controls();
+ }catch(err){message(err.message)}
+ finally{button.disabled=false}
+};
+setInterval(async ()=>{
+ const k=token;if(!k)return;
+ try{const s=await (await api('/status',k)).json();if(token===k)display(s)}
+ catch(err){if(token===k){$('state').textContent='Offline';$('state').className=''}else if(!token)message(err.message)}
+},2500);
+$('leave').onclick=()=>{disconnect();message('')};
+$('other').onclick=()=>$('file').click();
+$('file').onchange=e=>{const f=e.target.files[0];if(f)load(f,f.name);e.target.value=''};
+function split(){
+ const p=$('slide').value+'%';
+ $('after').style.clipPath='inset(0 0 0 '+p+')';$('bar').style.left=p;
+}
+$('slide').oninput=split;
+$('go').onclick=async ()=>{
+ running=true;controls();message('Upscaling on the worker…');
+ const start=performance.now();
+ try{
+   const r=await api('/upscale',token,{method:'POST',body:photo});
+   const url=URL.createObjectURL(await r.blob());
+   const img=$('after');
+   img.src=url;await img.decode();
+   if($('save').href)URL.revokeObjectURL($('save').href);
+   $('save').href=url;$('slide').value=50;split();
+   for(const id of ['tag','bar','slide','after','save'])$(id).hidden=false;
+   message(img.naturalWidth+' × '+img.naturalHeight+' · '+r.headers.get('X-Worker-Ms')+' ms worker · '+Math.round(performance.now()-start)+' ms total');
+ }catch(err){message(err.message)}
+ finally{running=false;controls()}
+};
+function sample(){
+ const c=document.createElement('canvas');c.width=480;c.height=310;
+ const ctx=c.getContext('2d');
+ const sky=ctx.createLinearGradient(0,0,0,310);
+ sky.addColorStop(0,'#17335b');sky.addColorStop(.52,'#ff9269');sky.addColorStop(.84,'#ffe299');
+ ctx.fillStyle=sky;ctx.fillRect(0,0,480,310);
+ ctx.fillStyle='#ffedac';ctx.beginPath();ctx.arc(306,138,64,0,Math.PI*2);ctx.fill();
+ for(let j=0;j<4;j++){
+   ctx.fillStyle=['#a56266','#684b62','#303552','#13233b'][j];ctx.beginPath();ctx.moveTo(0,310);
+   for(let x=0;x<=480;x++){
+     const y=169+33*j+27*Math.sin(x/63+j*2)+9*Math.cos(x/19+j)+3*Math.sin(x/4)+Math.sin(x*3);
+     ctx.lineTo(x,y);
+   }
+   ctx.lineTo(480,310);ctx.fill();
+ }
+ ctx.fillStyle='#09172b';
+ for(let i=0;i<56;i++){
+   const x=i*9,h=19+Math.pow(Math.cos(i*.51),4)*56+Math.cos(i/9)*17;
+   for(let k=0;k<6;k++){
+     const y=310-h+k*h/7,b=h*(.06+k*.021);
+     ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-b,y+h*.34);ctx.lineTo(x+b,y+h*.34);ctx.fill();
+   }
+ }
+ c.toBlob(f=>{if(!photo)load(f,'Mountain sunset · sample')});
+}
+sample();
+</script></body></html>

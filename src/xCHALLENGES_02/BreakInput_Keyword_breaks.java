@@ -1,7 +1,7 @@
 package xCHALLENGES_02;
 import java.util.Scanner;
 public class BreakInput_Keyword_breaks {
-    static void main(String[] args) {
+    public static void main(String[] args) {
         Scanner input = new Scanner(System.in);
         while(true){
             System.out.println("Enter your string: ");
